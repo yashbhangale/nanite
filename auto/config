@@ -5,12 +5,13 @@ set -e
 lb config noauto \
     --distribution bookworm \
     --architecture amd64 \
-    --debian-installer false \
+    --debian-installer true \
     --debian-installer-gui false \
-    --bootappend-live "boot=live components persistence" \
+    --bootloader grub-efi \
+    --bootloader grub-pc \
     --linux-flavours amd64 \
     --iso-publisher "Fusion Flux" \
-    --iso-volume "Fusion Flux Live" \
+    --iso-volume "Fusion Flux Installer" \
     --iso-application "Fusion Flux AI/ML Distribution" \
     --apt-indices false \
     --firmware-binary true \
