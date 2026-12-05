@@ -1,0 +1,33 @@
+* {
+  font-family: "Inter", "Noto Sans", sans-serif;
+  font-size: 12px;
+  min-height: 0;
+}
+window#waybar {
+  background: rgba(13, 17, 28, 0.96);
+  color: #e9edf5;
+  border-bottom: 1px solid rgba(123, 151, 255, 0.25);
+}
+#custom-launcher, #workspaces, #window, #clock, #cpu, #memory,
+#custom-battery, #network, #pulseaudio, #custom-bluetooth,
+#tray, #custom-settings, #custom-power {
+  padding: 0 9px;
+  margin: 4px 1px;
+  border-radius: 7px;
+}
+#custom-launcher, #custom-settings, #custom-power { color: #a9bcff; }
+#workspaces button {
+  padding: 0 6px;
+  color: #aab2c5;
+  background: transparent;
+  border: 0;
+}
+#workspaces button.active, #workspaces button.focused {
+  color: #ffffff;
+  background: #384a78;
+  border-radius: 6px;
+}
+#workspaces button.urgent { color: #ff8585; }
+#clock { color: #e6eaff; font-weight: 600; }
+#network.disconnected, #pulseaudio.muted { color: #ff9e9e; }
+#custom-power:hover, #custom-launcher:hover { background: #29334d; }

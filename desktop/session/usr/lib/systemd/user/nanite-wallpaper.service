@@ -1,0 +1,6 @@
+[Unit]
+Description=Nanite desktop wallpaper
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/nanite-wallpaper --render

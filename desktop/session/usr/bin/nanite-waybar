@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+base=/usr/share/nanite/modes/waybar
+case "${XDG_CURRENT_DESKTOP:-}" in
+    Hyprland) config=hyprland ;;
+    sway) config=sway ;;
+    *) echo 'No Waybar configuration for this compositor.' >&2; exit 1 ;;
+esac
+exec waybar --config "$base/$config.jsonc" --style "$base/style.css"

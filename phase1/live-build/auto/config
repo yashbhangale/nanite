@@ -8,7 +8,7 @@ lb config noauto \
     --binary-image iso-hybrid \
     --bootloaders 'syslinux grub-efi' \
     --bootappend-live "$live_args quiet splash" \
-    --bootappend-live-failsafe "$live_args nomodeset" \
+    --bootappend-live-failsafe "$live_args nomodeset nanite.console" \
     --debian-installer none \
     --uefi-secure-boot disable \
     --archive-areas 'main non-free-firmware' \

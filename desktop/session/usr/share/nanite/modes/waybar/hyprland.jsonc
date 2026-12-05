@@ -1,0 +1,76 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 6,
+  "modules-left": [
+    "custom/launcher",
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "cpu",
+    "memory",
+    "battery",
+    "network",
+    "pulseaudio",
+    "custom/bluetooth",
+    "tray"
+  ],
+  "custom/launcher": {
+    "format": "Apps",
+    "tooltip": false,
+    "on-click": "wofi --show drun"
+  },
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "format-icons": {
+      "default": "○",
+      "active": "●",
+      "urgent": "!"
+    },
+    "on-click": "activate"
+  },
+  "hyprland/window": {
+    "max-length": 48,
+    "separate-outputs": true
+  },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "<big>{:%B %Y}</big>\n<tt>{calendar}</tt>"
+  },
+  "cpu": {
+    "format": "CPU {usage}%",
+    "interval": 5
+  },
+  "memory": {
+    "format": "RAM {used:0.1f}G",
+    "interval": 5
+  },
+  "network": {
+    "format-wifi": "{essid}",
+    "format-ethernet": "Wired",
+    "format-disconnected": "Offline",
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+  "pulseaudio": {
+    "format": "Vol {volume}%",
+    "format-muted": "Muted",
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "custom/bluetooth": {
+    "format": "Bluetooth",
+    "on-click": "blueman-manager"
+  },
+  "tray": {
+    "spacing": 8
+  },
+  "battery": {
+    "format": "Bat {capacity}%"
+  }
+}

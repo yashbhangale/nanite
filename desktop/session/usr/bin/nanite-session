@@ -1,0 +1,23 @@
+#!/bin/sh
+# Start an explicitly selected desktop from a local login session.
+set -eu
+cleanup() {
+    systemctl --user stop nanite-wallpaper.service >/dev/null 2>&1 || :
+}
+trap cleanup EXIT
+case "${1:-hyprland}" in
+    hyprland)
+        export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+        config=${XDG_CONFIG_HOME:-"$HOME/.config"}/hypr/hyprland.lua
+        [ -f "$config" ] || config=/etc/nanite/hyprland.lua
+        Hyprland -c "$config"
+        ;;
+    sway)
+        export WLR_RENDERER=${WLR_RENDERER:-pixman}
+        export XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway XDG_SESSION_TYPE=wayland
+        config=${XDG_CONFIG_HOME:-"$HOME/.config"}/sway/config
+        [ -f "$config" ] || config=/etc/nanite/sway.conf
+        sway -c "$config"
+        ;;
+    *) echo 'Usage: nanite-session [hyprland|sway]' >&2; exit 2 ;;
+esac

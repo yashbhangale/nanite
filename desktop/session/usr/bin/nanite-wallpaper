@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}/nanite
+preference=$config/wallpaper
+
+if [ "${1:-}" = --render ]; then
+    image=/usr/share/backgrounds/nanite-wallpaper.png
+    if [ -r "$preference" ]; then
+        IFS= read -r path < "$preference" || :
+        [ ! -r "${path:-}" ] || image=$path
+    fi
+    exec swaybg -i "$image" -m fill
+fi
+
+if [ "$#" -ne 1 ] || [ "${1#/}" = "$1" ] || [ ! -r "$1" ] || [ ! -f "$1" ]; then
+    echo 'Usage: nanite-wallpaper /absolute/path/to/readable-image' >&2
+    exit 2
+fi
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then echo 'Start a Nanite Wayland session first.' >&2; exit 1; fi
+
+umask 077
+mkdir -p "$config"
+temporary=$(mktemp "$config/.wallpaper.XXXXXXXX")
+printf '%s\n' "$1" > "$temporary"
+mv -f -- "$temporary" "$preference"
+systemctl --user restart nanite-wallpaper.service

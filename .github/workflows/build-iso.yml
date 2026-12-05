@@ -27,7 +27,7 @@ jobs:
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
-          name: nanite-os-trixie-amd64
+          name: nanite-desktop-trixie-amd64
           path: |
             dist/*.iso
             dist/*.sha256
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: nanite-os-trixie-amd64
+          name: nanite-desktop-trixie-amd64
           path: dist
       - name: Attach the ISO to the release
         env:

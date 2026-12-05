@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+mkdir -p "$HOME/Pictures/Screenshots"
+file="$HOME/Pictures/Screenshots/Screenshot-$(date +%Y%m%d-%H%M%S).png"
+case "${1:-region}" in
+    region) region=$(slurp) || exit 0; grim -g "$region" "$file" ;;
+    full) grim "$file" ;;
+    *) exit 2 ;;
+esac
+wl-copy < "$file"
+notify-send 'Screenshot saved' "$file"

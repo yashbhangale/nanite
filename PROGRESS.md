@@ -11,4 +11,9 @@ Implemented from `c95b0fdd`, the Bookworm XFCE prototype. The active build uses 
 
 The local ISO, SHA-256 checksum, package manifest, and build log are in `dist/`. The tested UEFI configuration uses Secure Boot disabled. Windows coexistence and physical hardware validation remain pending.
 
-Phases 2–10 are pending.
+## Phase 2 — Lightweight desktop
+
+- Built the Debian 13 desktop image with Hyprland from Trixie backports and a software-rendered Sway fallback.
+- Verified Hyprland and the default Wayland desktop on UEFI with QEMU VirtIO graphics. Verified the Sway fallback boot entry under BIOS and a standard virtual display.
+
+Phases 3–10 are pending.

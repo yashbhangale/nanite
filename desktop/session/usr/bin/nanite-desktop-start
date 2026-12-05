@@ -1,0 +1,14 @@
+#!/bin/sh
+# Called once by the compositor after WAYLAND_DISPLAY is available.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP 2>/dev/null || :
+/usr/libexec/polkit-mate-authentication-agent-1 &
+mako &
+nm-applet --indicator &
+blueman-applet &
+systemctl --user start nanite-wallpaper.service
+if [ "${XDG_CURRENT_DESKTOP:-}" = Hyprland ]; then
+    hypridle -c /etc/nanite/hypridle.conf &
+else
+    swayidle -w timeout 300 'swaylock -f -c 101522' &
+fi
+nanite-waybar &

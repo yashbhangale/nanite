@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+for program in Hyprland sway nanite-session waybar wofi firefox-esr; do
+    command -v "$program" >/dev/null
+done
+[ -x /usr/libexec/polkit-mate-authentication-agent-1 ]
