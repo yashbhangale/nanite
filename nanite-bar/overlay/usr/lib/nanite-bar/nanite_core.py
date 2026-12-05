@@ -1,4 +1,4 @@
-"""Local commands and opt-in Ollama requests for Nanite AI Bar."""
+"""Local commands and opt-in AI requests for Nanite AI Bar."""
 
 import fnmatch
 import json
@@ -11,6 +11,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote_plus, urlsplit
 from urllib.request import Request, urlopen
+
+try:
+    from nanite_ai import GatewayClient
+except ImportError:
+    GatewayClient = None
 
 
 COMMANDS = (
@@ -218,7 +223,8 @@ class Engine:
         with closing(self._connection()) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, command TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        self.ollama = ollama or Ollama()
+        self.uses_gateway = ollama is None and GatewayClient is not None and os.environ.get("NANITE_AI_DIRECT_OLLAMA") != "1"
+        self.backend = GatewayClient() if self.uses_gateway else (ollama or Ollama())
         self.conversation = []
         self.conversation_model = ""
 
@@ -246,25 +252,34 @@ class Engine:
         return [command for command in choices if command.casefold().startswith(prefix)][:8]
 
     def models(self):
-        return self.ollama.models()
+        return self.backend.models()
 
     def current_model(self):
         with closing(self._connection()) as db:
+            if self.uses_gateway:
+                row = db.execute("SELECT value FROM settings WHERE name = 'gateway_model'").fetchone()
+                if row:
+                    return row[0]
             row = db.execute("SELECT value FROM settings WHERE name = 'model'").fetchone()
-        return row[0] if row else os.environ.get("NANITE_OLLAMA_MODEL", "")
+        saved_model = row[0] if row else os.environ.get("NANITE_OLLAMA_MODEL", "")
+        if self.uses_gateway and saved_model:
+            return f"ollama:{saved_model}"
+        return saved_model
 
     def set_model(self, name):
         if not name.strip():
             raise ValueError("Select an installed model.")
         with closing(self._connection()) as db, db:
             db.execute(
-                "INSERT INTO settings VALUES ('model', ?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
-                (name,),
+                "INSERT INTO settings VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+                ("gateway_model" if self.uses_gateway else "model", name),
             )
 
     def _chat(self, prompt, emit, *, command=False):
         model = self.current_model()
-        if not model:
+        if not model and self.uses_gateway:
+            model = "default"
+        elif not model:
             models = self.models()
             if not models:
                 raise RuntimeError("No model is installed in Ollama. Install one and select it in the bar.")
@@ -283,7 +298,7 @@ class Engine:
         else:
             messages = [*self.conversation, user_message]
         chunks = []
-        for fragment in self.ollama.stream(model, messages):
+        for fragment in self.backend.stream(model, messages):
             emit(fragment)
             chunks.append(fragment)
         if not command:

@@ -45,6 +45,21 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("first answer", str(messages))
         self.assertEqual(self.engine.current_model(), "nanite:test")
 
+    def test_gateway_keeps_a_model_saved_by_an_older_bar(self):
+        self.engine.set_model("qwen2.5:0.5b")
+        gateway = Mock()
+        gateway.stream.return_value = ["hello"]
+        with patch("nanite_core.GatewayClient", return_value=gateway), patch.dict(
+            "os.environ", {"NANITE_AI_DIRECT_OLLAMA": "0"}
+        ):
+            engine = Engine(state_dir=self.root / "state", config_dir=self.root / "config")
+            self.assertEqual(engine.current_model(), "ollama:qwen2.5:0.5b")
+            engine.execute("Ask AI: Hello", self.output.append)
+            self.assertEqual(gateway.stream.call_args.args[0], "ollama:qwen2.5:0.5b")
+            engine.set_model("default")
+            self.assertEqual(engine.current_model(), "default")
+        self.assertEqual(self.engine.current_model(), "qwen2.5:0.5b")
+
     def test_web_and_registered_agent_actions_are_literal(self):
         self.engine.config.mkdir()
         (self.engine.config / "agents.json").write_text(json.dumps({"demo": ["/bin/echo", "one; two"]}))

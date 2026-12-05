@@ -1,0 +1,9 @@
+[Unit]
+Description=Nanite AI gateway request
+
+[Service]
+ExecStart=/usr/bin/nanite-ai serve
+StandardInput=socket
+StandardOutput=journal
+UMask=0077
+NoNewPrivileges=yes

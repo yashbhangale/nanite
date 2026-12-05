@@ -1,12 +1,16 @@
 #!/bin/sh
 set -eu
 
-for program in Hyprland hyprland-dialog sway nanite-session nanite-mode nanite-bar waybar wofi firefox-esr nanite-hardware nanite-runtime; do
+for program in Hyprland hyprland-dialog sway nanite-session nanite-mode nanite-bar waybar wofi firefox-esr nanite-hardware nanite-runtime nanite-ai; do
     command -v "$program" >/dev/null
 done
 [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]
 [ -r /usr/lib/systemd/user/nanite-everything-waybar.service ]
 [ -r /usr/lib/systemd/user/nanite-ai-bar.service ]
+[ -r /usr/lib/systemd/user/sockets.target.wants/nanite-ai.socket ]
 [ -r /usr/share/nanite/runtime/litellm.lock ]
-[ "$(stat -c '%u:%g' /usr/bin/nanite-runtime)" = 0:0 ]
+[ "$(stat -c '%u:%g' /usr/bin/nanite-ai)" = 0:0 ]
+[ "$(stat -c '%u:%g' /usr/lib/nanite-gateway/router.py)" = 0:0 ]
+/usr/bin/python3 -c 'import nanite_ai'
+/usr/bin/nanite-ai --help >/dev/null
 /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk, Gtk4LayerShell'

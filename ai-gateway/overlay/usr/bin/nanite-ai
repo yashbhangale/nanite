@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+import sys
+
+sys.path.insert(0, "/usr/lib/nanite-gateway")
+from cli import main
+
+raise SystemExit(main())

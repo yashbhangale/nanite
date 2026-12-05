@@ -1,0 +1,12 @@
+[Unit]
+Description=Nanite AI gateway socket
+
+[Socket]
+ListenStream=%t/nanite-ai.sock
+SocketMode=0600
+Accept=yes
+MaxConnections=8
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

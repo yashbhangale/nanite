@@ -34,6 +34,13 @@ Physical hardware and a real Ollama model remained untested at the end of Phase 
 
 - Added user-local installation for Ollama, llama.cpp, Open WebUI, Hugging Face Hub, ONNX Runtime, and LiteLLM. Runtime services start on demand. Model downloads require an explicit request.
 - Added text and JSON hardware detection, including verified compute backends and model suggestions based on available memory. Verified software Vulkan detection in a Debian 13 container. The live image includes Mesa Vulkan and OpenCL tooling and the ROCm probe.
-- Ran CPU inference in ONNX Runtime with a locally generated graph. Tested ONNX Runtime and Hugging Face installs and a llama.cpp server on Debian 13 with a generated GGUF. Real GPU inference remains unverified.
+- Ran CPU inference in ONNX Runtime with a locally generated graph. Ran llama.cpp and Ollama 0.30.8 on a generated GGUF in disposable containers. The Ollama run streamed text and usage through Nanite's gateway with networking disabled.
+- Verified the pinned Ollama archive and its installation. Its startup check timed out in the build environment. Open WebUI installed with its private Python environment and awaits a startup retest. Real GPU inference remains unverified.
 
-Phases 6–10 are pending.
+## Phase 6 — Provider gateway
+
+- Added a per-user, socket-activated text chat gateway, provider configuration, desktop keyring credentials, default and fallback routes, timeouts, and local token and estimated cost totals. The AI Bar uses the gateway for AI requests.
+- The provider test suite covers all connector settings. A network-blocked LiteLLM check exercised all 12 connector URLs, authentication headers, and redirect rejection. A loopback endpoint verified real LiteLLM streaming and usage accounting. Live cloud accounts remain untested.
+- The AI desktop ISO passed SHA-256 verification and booted under UEFI in QEMU. Verified the mode 0600 gateway socket, a disposable keyring credential, and model discovery and streaming through the CLI and AI Bar with a local fixture. The ISO, checksum, manifest, and build logs are in `dist/ai/`.
+
+Phases 7–10 are pending.

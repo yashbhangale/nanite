@@ -43,9 +43,12 @@ Simple Mode presents the wallpaper and a centered command bar. Everything Mode s
 
 To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md) and [AI Bar setup](nanite-bar/README.md).
 
-### Local AI
+### Local and cloud AI
 
-Run `nanite-hardware` to see supported compute backends and suggested models. Install a runtime on demand with `nanite-runtime`. See the [local AI runtime guide](ai-runtime/README.md).
+Run `nanite-hardware` to see supported compute backends and suggested models. Install an inference runtime on demand with `nanite-runtime`. The Nanite AI Bar uses the same gateway as `nanite-ai`.
+
+- [Install and use local AI runtimes](ai-runtime/README.md)
+- [Configure providers and fallback routes](ai-gateway/README.md)
 
 ### Persistent USB
 
