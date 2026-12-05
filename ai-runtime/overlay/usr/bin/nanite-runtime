@@ -1,0 +1,406 @@
+#!/usr/bin/python3
+"""Install and start Nanite's optional user-local AI runtimes."""
+
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+
+OLLAMA = "v0.40.21"
+LLAMA = "b13018"
+UV = "0.13.13"
+VERSIONS = {
+    "ollama": OLLAMA,
+    "llama.cpp": LLAMA,
+    "open-webui": "0.13.5",
+    "huggingface": "2.6.0",
+    "onnxruntime": "1.32.0",
+    "litellm": "1.112.2",
+}
+OLLAMA_URL = f"https://github.com/ollama/ollama/releases/download/{OLLAMA}/"
+LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA}/"
+TORCH = (
+    "https://download-r2.pytorch.org/whl/cpu/torch-2.12.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "ae4bb28409f5370852bd71af221066236c38d647f780d9b0a7240c330a9c12df",
+)
+ARTIFACTS = {
+    "ollama": (OLLAMA_URL + "ollama-linux-amd64.tar.zst",
+               "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b"),
+    "rocm": (OLLAMA_URL + "ollama-linux-amd64-rocm.tar.zst",
+             "84e990b5d562ae4dee488353e5fa3de92e8a4e7ab9da92380b3211598e83c304"),
+    "cpu": (LLAMA_URL + f"llama-{LLAMA}-bin-ubuntu-x64.tar.gz",
+            "8c5b3426dea8638de126bc269731897f47a81e471e63912b647dd0925f2ab173"),
+    "vulkan": (LLAMA_URL + f"llama-{LLAMA}-bin-ubuntu-vulkan-x64.tar.gz",
+               "ec6d220280b3d130e546478f6b7803a44f063b68f96d97b681e845794ddadf07"),
+    "uv": ("https://files.pythonhosted.org/packages/98/42/8826fee580a06e9f8dff54ea832cd742f802f1d0e8e8472b3326b2b487ef/uv-0.13.13-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+           "282acd989aab172885143c209d8ecf3b5cce1d38a8756f243567853039f26dde"),
+    "open-webui": ("https://files.pythonhosted.org/packages/f0/32/4e3cee07c1380036657e9ce529e44aa7b2110f9d3802a943ac9976155b9f/open_webui-0.13.5-py3-none-any.whl",
+                   "1ec6a9ea4cc89a8512db5baab877dae1c51d6535077a12d10d06a3136a9368b6"),
+    "huggingface": ("https://files.pythonhosted.org/packages/c1/ef/3987f7d9ac4af5b5c2b357af7b3a8c3fb5e54a06f41969faf2270737c992/huggingface_hub-2.6.0-py3-none-any.whl",
+                    "d3b9bd106a477dc45cff89c2dff8877ea5bb6938c0b8427dba02a8a7f6fcbe79"),
+    "onnxruntime": ("https://files.pythonhosted.org/packages/92/74/1f7c51522822e93aa91f633ebcd75688e2deebeca5901b2e6da8a8c5ad7c/onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+                    "02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba"),
+}
+SERVICES = {
+    "ollama": ("nanite-runtime-ollama", 11434, "/api/version"),
+    "llama.cpp": ("nanite-runtime-llama", 8081, "/health"),
+    "open-webui": ("nanite-runtime-webui", 3000, "/health"),
+}
+HTTP_LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def xdg(name, fallback):
+    path = Path(os.environ.get(name, fallback))
+    return path if path.is_absolute() else fallback
+
+
+DATA = xdg("XDG_DATA_HOME", Path.home() / ".local/share") / "nanite/runtime"
+STATE = xdg("XDG_STATE_HOME", Path.home() / ".local/state") / "nanite/runtime"
+CACHE = xdg("XDG_CACHE_HOME", Path.home() / ".cache") / "nanite/runtime"
+SHARE = Path(__file__).resolve().parents[1] / "share/nanite/runtime"
+
+
+@contextlib.contextmanager
+def locked(name):
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / f"{name}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def download(artifact, directory):
+    url, expected = artifact
+    name = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1])
+    path = directory / name
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=90) as source, path.open("wb") as target:
+        while chunk := source.read(1024 * 1024):
+            digest.update(chunk)
+            target.write(chunk)
+    if digest.hexdigest() != expected:
+        raise RuntimeError(f"SHA-256 verification failed for {name}.")
+    return path
+
+
+def extract(path, destination):
+    if path.name.endswith(".zst"):
+        with subprocess.Popen(["zstd", "-dc", "--", path], stdout=subprocess.PIPE) as process:
+            with tarfile.open(fileobj=process.stdout, mode="r|") as bundle:
+                bundle.extractall(destination, filter="data")
+            if process.wait():
+                raise RuntimeError(f"Could not decompress {path.name}.")
+    else:
+        with tarfile.open(path, mode="r:gz") as bundle:
+            bundle.extractall(destination, filter="data")
+
+
+def installed(component):
+    link = DATA / "installed" / component
+    return link.resolve(strict=True) if link.is_dir() else None
+
+
+def hardware_backends():
+    try:
+        result = subprocess.run(["nanite-hardware", "--json"], check=True, capture_output=True, timeout=30)
+        return {name for name, info in json.loads(result.stdout)["backends"].items()
+                if info["state"] == "available"}
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+        return set()
+
+
+def uv_env():
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("UV_", "PIP_"))}
+    env.update({"UV_NO_CONFIG": "1", "UV_CACHE_DIR": str(CACHE / "uv"),
+                "UV_PYTHON_INSTALL_DIR": str(DATA / "python"), "UV_PYTHON_BIN_DIR": str(DATA / "python-bin")})
+    return env
+
+
+def uv_path():
+    tool = DATA / "tools" / f"uv-{UV}"
+    with locked("uv"):
+        if tool.is_file():
+            return tool
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=tool.parent) as temporary:
+            directory = Path(temporary)
+            wheel = download(ARTIFACTS["uv"], directory)
+            with zipfile.ZipFile(wheel) as bundle, (directory / "uv").open("wb") as target:
+                member, = [name for name in bundle.namelist() if name.endswith(".data/scripts/uv")]
+                with bundle.open(member) as source:
+                    shutil.copyfileobj(source, target)
+            (directory / "uv").chmod(0o700)
+            (directory / "uv").replace(tool)
+    return tool
+
+
+def install_python(component, release, download_dir):
+    uv = uv_path()
+    environment = uv_env()
+    interpreter = "3.12" if component == "open-webui" else "/usr/bin/python3"
+    subprocess.run([uv, "venv", "--python", interpreter, release / "venv"], env=environment, check=True)
+    python = release / "venv/bin/python"
+    common_args = [uv, "pip", "install", "--python", python, "--only-binary=:all:",
+                   "--default-index", "https://pypi.org/simple"]
+    if component == "litellm":
+        args = ["--require-hashes", "-r", SHARE / "litellm.lock"]
+    else:
+        args = [download(ARTIFACTS[component], download_dir)]
+        if component == "open-webui":
+            args.append(download(TORCH, download_dir))
+    subprocess.run([*common_args, *args], env=environment, check=True)
+
+
+def command_path(component, release):
+    paths = {
+        "ollama": Path("bin/ollama"),
+        "open-webui": Path("venv/bin/open-webui"),
+        "huggingface": Path("venv/bin/hf"),
+        "onnxruntime": Path("venv/bin/python"),
+        "litellm": Path("venv/bin/python"),
+    }
+    if component != "llama.cpp":
+        return release / paths[component]
+    executable, = release.glob("**/llama-server")
+    return executable
+
+
+def install(component, requested_backend):
+    if platform.machine() != "x86_64":
+        raise RuntimeError("These Nanite runtime packages target Linux x86-64.")
+    if requested_backend and component not in {"ollama", "llama.cpp"}:
+        raise RuntimeError("This component does not take a runtime backend option.")
+    if requested_backend == "vulkan" and component == "ollama":
+        raise RuntimeError("Ollama selects Vulkan at startup. Install its regular binary first.")
+    if requested_backend == "rocm" and component == "llama.cpp":
+        raise RuntimeError("Use the llama.cpp Vulkan package for AMD GPUs, or install Ollama with ROCm.")
+    backend = requested_backend or "auto"
+    if backend == "auto":
+        if component == "ollama" and "rocm" in hardware_backends():
+            backend = "rocm"
+        elif component == "llama.cpp":
+            backend = "vulkan" if "vulkan" in hardware_backends() else "cpu"
+    with locked(component):
+        current = installed(component)
+        metadata = {"version": VERSIONS[component], "backend": backend}
+        if current and json.loads((current / "release.json").read_text()) == metadata:
+            print(f"{component} {VERSIONS[component]} is installed.")
+            return
+        work_dir = DATA / "versions"
+        work_dir.mkdir(parents=True, exist_ok=True)
+        link_dir = DATA / "installed"
+        link_dir.mkdir(exist_ok=True)
+        release = Path(tempfile.mkdtemp(prefix=f"{component}-{VERSIONS[component]}-", dir=work_dir))
+        try:
+            print(f"Installing {component} {VERSIONS[component]}…", flush=True)
+            with tempfile.TemporaryDirectory(dir=work_dir) as temporary:
+                download_dir = Path(temporary)
+                if component in {"ollama", "llama.cpp"}:
+                    artifact = "ollama" if component == "ollama" else backend
+                    extract(download(ARTIFACTS[artifact], download_dir), release)
+                    if component == "ollama" and backend == "rocm":
+                        extract(download(ARTIFACTS["rocm"], download_dir), release)
+                else:
+                    install_python(component, release, download_dir)
+            if not os.access(command_path(component, release), os.X_OK):
+                raise RuntimeError(f"The {component} installation has no executable.")
+            (release / "release.json").write_text(json.dumps(metadata))
+            pending = link_dir / f".{release.name}"
+            pending.symlink_to(release)
+            pending.replace(link_dir / component)
+        finally:
+            if installed(component) != release:
+                shutil.rmtree(release)
+        print(f"Installed {component} {VERSIONS[component]}.")
+
+
+def require_installed(component):
+    release = installed(component)
+    if release is None:
+        raise RuntimeError(f"Install {component} first with `nanite-runtime install {component}`.")
+    return release
+
+
+def healthy(component):
+    _, port, route = SERVICES[component]
+    try:
+        with HTTP_LOCAL.open(f"http://127.0.0.1:{port}{route}", timeout=0.8) as response:
+            data = json.load(response)
+            sign = {"ollama": "version", "llama.cpp": "status", "open-webui": "status"}[component]
+            return isinstance(data, dict) and sign in data
+    except (OSError, ValueError):
+        return False
+
+
+def active(component):
+    return subprocess.run(["systemctl", "--user", "is-active", "--quiet", SERVICES[component][0]],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def start(component, model):
+    if component == "llama.cpp":
+        if model is not None and (not model.is_file() or model.suffix.lower() != ".gguf"):
+            raise RuntimeError("Choose an existing local .gguf model file.")
+    elif model is not None:
+        raise RuntimeError("--model is only used to start llama.cpp.")
+    with locked(component):
+        if healthy(component):
+            if component == "llama.cpp" and model is not None:
+                raise RuntimeError("Stop the active llama.cpp service before loading a different model.")
+            return
+        require_installed(component)
+        if not active(component):
+            if component == "llama.cpp" and model is None:
+                raise RuntimeError("Start llama.cpp with --model /path/to/model.gguf.")
+            command = ["systemd-run", "--user", "--quiet", "--collect", "--property=Type=exec",
+                       f"--unit={SERVICES[component][0]}"]
+            for name in ("XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
+                if name in os.environ:
+                    command.append(f"--setenv={name}={os.environ[name]}")
+            command.extend([Path(__file__).resolve(), "serve", component])
+            if model is not None:
+                command.extend(["--model", model.resolve()])
+            subprocess.run(command, check=True)
+        deadline = time.monotonic() + (30 if component == "ollama" else 120)
+        while time.monotonic() < deadline:
+            if healthy(component):
+                return
+            if not active(component):
+                break
+            time.sleep(0.3)
+        unit = SERVICES[component][0]
+        raise RuntimeError(f"{component} is not ready. See `journalctl --user -u {unit}`.")
+
+
+def set_ollama_env():
+    model_dir = DATA / "models/ollama"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    os.environ.update({"OLLAMA_HOST": "127.0.0.1:11434", "OLLAMA_MODELS": str(model_dir), "OLLAMA_NO_CLOUD": "1"})
+    os.environ.setdefault("OLLAMA_KEEP_ALIVE", "1m")
+
+
+def serve(component, model):
+    release = require_installed(component)
+    program = command_path(component, release)
+    _, port, _ = SERVICES[component]
+    if component == "ollama":
+        set_ollama_env()
+        if json.loads((release / "release.json").read_text())["backend"] == "cpu":
+            os.environ.update({"OLLAMA_LLM_LIBRARY": "cpu", "OLLAMA_VULKAN": "0"})
+        else:
+            backends = hardware_backends()
+            if "vulkan" in backends and not {"cuda", "rocm"} & backends:
+                os.environ.setdefault("OLLAMA_VULKAN", "1")
+        args = ["serve"]
+    elif component == "llama.cpp":
+        if model is None:
+            raise RuntimeError("A local GGUF file is required.")
+        gpu_layers = "auto" if json.loads((release / "release.json").read_text())["backend"] == "vulkan" else "0"
+        args = ["--model", str(model), "--host", "127.0.0.1", "--port", str(port),
+                "--cors-origins", "localhost", "--n-gpu-layers", gpu_layers]
+    else:
+        webui_data = DATA / "open-webui"
+        webui_data.mkdir(parents=True, exist_ok=True)
+        os.chdir(webui_data)
+        os.environ.update({"DATA_DIR": str(webui_data), "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
+                           "OFFLINE_MODE": "true", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+                           "RAG_EMBEDDING_MODEL_AUTO_UPDATE": "false", "RAG_RERANKING_MODEL_AUTO_UPDATE": "false",
+                           "WHISPER_MODEL_AUTO_UPDATE": "false", "ENABLE_OPENAI_API": "false"})
+        args = ["serve", "--host", "127.0.0.1", "--port", str(port)]
+    os.execv(program, [str(program), *args])
+
+
+def run_component(component, args):
+    release = require_installed(component)
+    program = command_path(component, release)
+    if component == "ollama":
+        set_ollama_env()
+        if args and args[0] not in {"help", "--help", "-h", "--version", "-v"} and not {"--help", "-h"}.intersection(args[1:]):
+            start(component, None)
+            if args[0] == "run":
+                if len(args) < 2 or args[1].startswith("-"):
+                    raise RuntimeError("Use `nanite-runtime ollama run MODEL [options]`.")
+                model = args[1]
+                result = subprocess.run([program, "show", "--", model], stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL, timeout=10)
+                if result.returncode:
+                    raise RuntimeError(f"Model {model!r} is unavailable locally. Use `nanite-runtime pull` to download it.")
+    elif component == "litellm":
+        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+        os.environ.setdefault("LITELLM_TELEMETRY_DISABLED", "true")
+    os.execv(program, [str(program), *args])
+
+
+def status(component):
+    components = [component] if component else VERSIONS
+    for name in components:
+        release = installed(name)
+        state = json.loads((release / "release.json").read_text())["version"] if release else "not installed"
+        if name in SERVICES:
+            disposition = "listening" if healthy(name) else "stopped"
+            state += f", {disposition} (port {SERVICES[name][1]})"
+        print(f"{name}: {state}")
+
+
+def main():
+    os.umask(0o077)
+    if sys.argv[1:2] == ["ollama"]:
+        run_component("ollama", sys.argv[2:])
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    setup = commands.add_parser("install", help="Download and install a runtime")
+    setup.add_argument("component", choices=VERSIONS)
+    setup.add_argument("--backend", choices=["auto", "cpu", "vulkan", "rocm"])
+    for action in ("start", "serve"):
+        service = commands.add_parser(action)
+        service.add_argument("component", choices=SERVICES)
+        service.add_argument("--model", type=Path)
+    stop = commands.add_parser("stop")
+    stop.add_argument("component", choices=SERVICES)
+    report = commands.add_parser("status")
+    report.add_argument("component", choices=VERSIONS, nargs="?")
+    run = commands.add_parser("run")
+    run.add_argument("component", choices=VERSIONS)
+    run.add_argument("args", nargs=argparse.REMAINDER)
+    commands.add_parser("ollama", help="Run the Ollama command line")
+    commands.add_parser("pull").add_argument("model")
+    args = parser.parse_args()
+    if args.action == "install":
+        install(args.component, args.backend)
+    elif args.action == "start":
+        start(args.component, args.model)
+    elif args.action == "serve":
+        serve(args.component, args.model)
+    elif args.action == "stop":
+        with locked(args.component):
+            if active(args.component):
+                subprocess.run(["systemctl", "--user", "stop", SERVICES[args.component][0]], check=True)
+    elif args.action == "status":
+        status(args.component)
+    elif args.action == "run":
+        run_component(args.component, args.args)
+    else:
+        run_component("ollama", ["pull", "--", args.model])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, tarfile.TarError) as exc:
+        print(f"nanite-runtime: {exc}", file=sys.stderr)
+        sys.exit(1)

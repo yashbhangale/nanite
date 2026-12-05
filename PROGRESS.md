@@ -28,4 +28,12 @@ The local ISO, SHA-256 checksum, package manifest, and build log are in `dist/`.
 - Confirmed that the installed system starts in the selected mode after a fresh boot.
 - The final desktop ISO passed its SHA-256 check and booted into Hyprland with the dialog tools available and no configuration errors. The ISO, checksum, package manifest, and build logs are in `dist/desktop/`.
 
-Physical hardware and a real Ollama model remain untested. Phases 5–10 are pending.
+Physical hardware and a real Ollama model remained untested at the end of Phase 4.
+
+## Phase 5 — Local runtimes and hardware acceleration
+
+- Added user-local installation for Ollama, llama.cpp, Open WebUI, Hugging Face Hub, ONNX Runtime, and LiteLLM. Runtime services start on demand. Model downloads require an explicit request.
+- Added text and JSON hardware detection, including verified compute backends and model suggestions based on available memory. Verified software Vulkan detection in a Debian 13 container. The live image includes Mesa Vulkan and OpenCL tooling and the ROCm probe.
+- Ran CPU inference in ONNX Runtime with a locally generated graph. Tested ONNX Runtime and Hugging Face installs and a llama.cpp server on Debian 13 with a generated GGUF. Real GPU inference remains unverified.
+
+Phases 6–10 are pending.

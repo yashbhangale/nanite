@@ -32,6 +32,8 @@ COMMANDS = (
     "Switch to Everything Mode",
     "Ask AI: ",
     "Generate a terminal command to ",
+    "Start Ollama",
+    "Show AI hardware",
     "Run agent ",
 )
 
@@ -41,10 +43,10 @@ def _user_directory(variable, default):
     return candidate if candidate.is_absolute() else Path.home() / default
 
 
-def _run(*argv):
+def _run(*argv, timeout=25):
     try:
         return subprocess.run(
-            argv, capture_output=True, text=True, check=True, timeout=25
+            argv, capture_output=True, text=True, check=True, timeout=timeout
         ).stdout.strip()
     except FileNotFoundError as exc:
         raise RuntimeError(f"{argv[0]} is unavailable in this session.") from exc
@@ -320,6 +322,11 @@ class Engine:
 
     def _local_command(self, text):
         normalized = text.casefold()
+        if normalized == "start ollama":
+            _run("nanite-runtime", "start", "ollama", timeout=35)
+            return "Ollama is running."
+        if normalized == "show ai hardware":
+            return _run("nanite-hardware")
         if normalized in {"show my ram usage", "show ram usage", "ram usage", "memory usage"}:
             return _memory_status()
         mode = re.fullmatch(r"(?:switch to |enable )?(simple|everything) mode", text, re.I)

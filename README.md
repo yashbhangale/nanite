@@ -43,6 +43,10 @@ Simple Mode presents the wallpaper and a centered command bar. Everything Mode s
 
 To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md) and [AI Bar setup](nanite-bar/README.md).
 
+### Local AI
+
+Run `nanite-hardware` to see supported compute backends and suggested models. Install a runtime on demand with `nanite-runtime`. See the [local AI runtime guide](ai-runtime/README.md).
+
 ### Persistent USB
 
 Prepare an ext4 filesystem labeled `persistence` on a USB drive. Put a file named `persistence.conf` at its root with the line `/ union`. Connect it before booting and select **Nanite OS (persistent live)**.

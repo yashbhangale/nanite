@@ -1,0 +1,7 @@
+clinfo
+libgomp1
+mesa-opencl-icd
+mesa-vulkan-drivers
+rocminfo
+vulkan-tools
+zstd

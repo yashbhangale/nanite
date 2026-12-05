@@ -41,6 +41,7 @@ class NaniteBar(Gtk.Application):
         self._keep_idle = False
         self._layer = False
         self._details = []
+        self._models_checked = False
         self.add_main_option("show", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, "Show the Nanite Bar", None)
         self.add_main_option("hide", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, "Hide the Nanite Bar", None)
         self.add_main_option("toggle", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, "Toggle the Nanite Bar", None)
@@ -179,7 +180,6 @@ class NaniteBar(Gtk.Application):
         outer.append(footer)
 
         self._details = [header, suggestions_frame, response_header, output_scroll, footer]
-        self._build_model_menu()
         self._refresh_history_suggestions()
         return window
 
@@ -246,6 +246,9 @@ class NaniteBar(Gtk.Application):
     def _set_expanded(self, expanded: bool) -> None:
         for widget in self._details:
             widget.set_visible(expanded)
+        if expanded and not self._models_checked:
+            self._models_checked = True
+            self._build_model_menu()
 
     def _hide(self) -> None:
         if self.window:
@@ -378,6 +381,8 @@ class NaniteBar(Gtk.Application):
             self._show_error(error)
         else:
             self._set_status("DONE")
+            if text.casefold() == "start ollama":
+                self._build_model_menu()
             if text.casefold().startswith(("open ", "search web for ", "search the web for ", "run agent ")):
                 self._hide()
             self._refresh_history_suggestions()
