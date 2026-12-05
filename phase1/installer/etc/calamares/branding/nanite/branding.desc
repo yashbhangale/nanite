@@ -1,0 +1,29 @@
+---
+componentName: nanite
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,580px
+windowPlacement: center
+strings:
+    productName: Nanite OS
+    shortProductName: Nanite
+    version: "Phase 1"
+    shortVersion: "Phase 1"
+    versionedName: Nanite OS
+    shortVersionedName: Nanite OS
+    bootloaderEntryName: Nanite
+    productUrl: https://nanite.software
+sidebar: widget
+navigation: widget
+images:
+    productLogo: logo.png
+    productIcon: logo.png
+    productWelcome: logo.png
+slideshow: show.qml
+slideshowAPI: 2
+style:
+    SidebarBackground: "#1f1f23"
+    SidebarText: "#e0e0e0"
+    SidebarTextCurrent: "#ffffff"
+    SidebarBackgroundCurrent: "#265370"

@@ -1,0 +1,19 @@
+# Nanite minimal GRUB theme. Uses system Unicode font and the shared wallpaper.
+desktop-image: "background.png"
+title-text: "Nanite OS"
+title-color: "#f5f5f5"
+title-font: "unicode"
+
++ boot_menu {
+  left = 12%
+  top = 66%
+  width = 76%
+  height = 31%
+  item_font = "unicode"
+  item_color = "#d7dce5"
+  selected_item_color = "#ff9d4d"
+  item_height = 28
+  item_padding = 8
+  item_spacing = 2
+  menu_pixmap_style = ""
+}

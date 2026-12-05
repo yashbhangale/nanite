@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+matchbox-window-manager -use_titlebar yes &
+window_manager=$!
+trap 'kill "$window_manager" 2>/dev/null || true' EXIT
+
+feh --no-fehbg --bg-fill /usr/share/backgrounds/nanite-wallpaper.png || true
+
+if ! sudo -n /usr/bin/calamares; then
+    echo 'Calamares exited with an error. See the installer log for details.' >&2
+    exit 1
+fi

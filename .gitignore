@@ -77,3 +77,5 @@ nanite-key.pem
 # Trivy security scan outputs (keep .gitkeep)
 trivy-outputs/*
 !trivy-outputs/.gitkeep
+# Phase 1 build outputs
+/dist/

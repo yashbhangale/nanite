@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+# Debian supplies the complete Trixie module sequence and source settings.
+# Change only the branding selector, retaining future Debian module fixes.
+settings=/etc/calamares/settings.conf
+[ -f "$settings" ] || { echo "Missing Debian Calamares settings" >&2; exit 1; }
+if ! grep -Eq '^branding:[[:space:]]*debian[[:space:]]*$' "$settings"; then
+    echo "Unexpected Debian Calamares branding setting" >&2
+    exit 1
+fi
+sed -i 's/^branding:[[:space:]]*debian[[:space:]]*$/branding: nanite/' "$settings"
+
+# Install Nanite's own UEFI entry without replacing an existing fallback loader.
+sed -Ei 's/^installEFIFallback:[[:space:]]*true[[:space:]]*$/installEFIFallback: false/' \
+    /etc/calamares/modules/bootloader.conf
+grep -qx 'installEFIFallback: false' /etc/calamares/modules/bootloader.conf
+
+# Debian adds the live media as an APT repository. Use only that repository
+# during installation; sources-final restores the standard network mirrors.
+sources_media=/usr/share/calamares/helpers/calamares-sources-media
+grep -q '^rm -f .*\/base\.list$' "$sources_media"
+sed -i '/^rm -f .*\/base\.list$/a\
+[ -n "$CHROOT" ] && [ -d "$CHROOT/etc/apt" ] || exit 1\
+: > "$CHROOT/etc/apt/sources.list"' "$sources_media"

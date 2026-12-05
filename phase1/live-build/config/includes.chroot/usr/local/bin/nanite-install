@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+if [ ! -d /run/live/medium ] || [ "$(id -un)" != nanite ]; then
+    echo 'Start the installer as the nanite user in the live session.' >&2
+    exit 1
+fi
+
+exec startx /usr/libexec/nanite-installer-session -- :0 -nolisten tcp

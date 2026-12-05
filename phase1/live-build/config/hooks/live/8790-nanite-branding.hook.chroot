@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Preserve Nanite release metadata when Debian's base-files package is upgraded.
+dpkg-divert --local --no-rename --add /usr/lib/os-release
+ln -sfn ../usr/lib/os-release /etc/os-release
+update-initramfs -u -k all

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+[ -x /usr/bin/calamares ]
+command -v mkfs.fat >/dev/null
+command -v unsquashfs >/dev/null
+command -v ntfsresize >/dev/null
+[ -x /usr/lib/user-setup/user-setup-apply ]
+[ -s /var/cache/cracklib/cracklib_dict.pwd ]
+[ -x /usr/local/bin/nanite-install ]
+grep -q '^branding: nanite$' /etc/calamares/settings.conf
+grep -q 'calamares-settings-debian' /etc/calamares/modules/packages.conf
+grep -q '^ID=nanite$' /etc/os-release
+grep -q '^VERSION_CODENAME=trixie$' /etc/os-release
+[ -r /usr/share/grub/themes/nanite/theme.txt ]

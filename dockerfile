@@ -1,19 +1,8 @@
-# Use Debian as base
-FROM debian:latest
+FROM debian:trixie
 
-# Install useful tools
-RUN apt-get update && apt-get install -y \
-    bash \
-    sudo \
-    vim \
-    git \
-    live-build \
-    debootstrap \
-    syslinux \
-    squashfs-tools \
-    xorriso \
-    isolinux \
-    mtools -y
- 
-# Set working directory
-WORKDIR /home/Nanite-configs
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    apt-utils ca-certificates debian-archive-keyring debootstrap dosfstools isolinux \
+    live-build mtools squashfs-tools syslinux-common xorriso \
+    && apt-get clean
+
+WORKDIR /build

@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+live_args='boot=live components live-config.noroot live-config.nox11autologin username=nanite hostname=nanite-live'
+lb config noauto \
+    --distribution trixie \
+    --architectures amd64 \
+    --binary-image iso-hybrid \
+    --bootloaders 'syslinux grub-efi' \
+    --bootappend-live "$live_args quiet splash" \
+    --bootappend-live-failsafe "$live_args nomodeset" \
+    --debian-installer none \
+    --uefi-secure-boot disable \
+    --archive-areas 'main non-free-firmware' \
+    --firmware-binary false \
+    --firmware-chroot false \
+    --apt-recommends false \
+    --apt-options "--yes -o Dpkg::Options::=--force-unsafe-io" \
+    --debootstrap-options '--variant=minbase' \
+    --iso-application 'Nanite OS Live System' \
+    --iso-publisher 'Project Nanite' \
+    --iso-volume 'NANITE_OS' \
+    --memtest none \
+    --checksums sha256 \
+    --chroot-squashfs-compression-type zstd \
+    "$@"

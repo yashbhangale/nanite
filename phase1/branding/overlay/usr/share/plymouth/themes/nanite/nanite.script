@@ -1,0 +1,51 @@
+Window.SetBackgroundTopColor(0.10, 0.11, 0.15);
+Window.SetBackgroundBottomColor(0.06, 0.07, 0.10);
+
+logo = Image("nanite-logo.png");
+logoSprite = Sprite(logo);
+logoSprite.SetPosition((Window.GetWidth() - logo.GetWidth()) / 2,
+                        (Window.GetHeight() - logo.GetHeight()) / 2 - 36, 1);
+
+promptSprite = Sprite();
+entrySprite = Sprite();
+statusSprite = Sprite();
+
+fun centeredText(sprite, text, y)
+{
+    image = Image.Text(text, 0.95, 0.96, 0.98);
+    sprite.SetImage(image);
+    sprite.SetPosition((Window.GetWidth() - image.GetWidth()) / 2, y, 2);
+    sprite.SetOpacity(1);
+}
+
+fun showPassword(prompt, bullets)
+{
+    stars = "";
+    for (i = 0; i < bullets; i++) {
+        stars += "*";
+    }
+    centeredText(promptSprite, prompt, Window.GetHeight() / 2 + 105);
+    centeredText(entrySprite, stars, Window.GetHeight() / 2 + 135);
+}
+
+fun showQuestion(prompt, entry)
+{
+    centeredText(promptSprite, prompt, Window.GetHeight() / 2 + 105);
+    centeredText(entrySprite, entry, Window.GetHeight() / 2 + 135);
+}
+
+fun showNormal()
+{
+    promptSprite.SetOpacity(0);
+    entrySprite.SetOpacity(0);
+}
+
+fun showMessage(message)
+{
+    centeredText(statusSprite, message, Window.GetHeight() - 52);
+}
+
+Plymouth.SetDisplayPasswordFunction(showPassword);
+Plymouth.SetDisplayQuestionFunction(showQuestion);
+Plymouth.SetDisplayNormalFunction(showNormal);
+Plymouth.SetMessageFunction(showMessage);

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Nanite OS
+Description=Nanite OS boot and disk unlock
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nanite
+ScriptFile=/usr/share/plymouth/themes/nanite/nanite.script

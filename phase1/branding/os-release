@@ -1,0 +1,11 @@
+PRETTY_NAME="Nanite OS"
+NAME="Nanite OS"
+ID=nanite
+ID_LIKE=debian
+VERSION_ID="1.0"
+VERSION_CODENAME=trixie
+VERSION="1.0 (Phase 1)"
+LOGO=nanite-logo
+HOME_URL="https://nanite.software/"
+SUPPORT_URL="https://nanite.software/"
+BUG_REPORT_URL="https://github.com/Project-Nanite/nanite-config2/issues"

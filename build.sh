@@ -1,94 +1,38 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Live-build Build Script
-# This script runs lb config and lb build commands
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+output=${1:-"$repo/dist"}
+mkdir -p -- "$output"
+output=$(cd -- "$output" && pwd -P)
+exec {output_lock}>"$output/.nanite-build.lock"
+flock "$output_lock"
+image=nanite-live-build:trixie
 
-set -e  # Exit on any error
-
-echo "======================================="
-echo "Live-build Build Script"
-echo "======================================="
-echo
-
-# Function to print colored output
-print_status() {
-    echo -e "\033[1;34m[INFO]\033[0m $1"
-}
-
-print_success() {
-    echo -e "\033[1;32m[SUCCESS]\033[0m $1"
-}
-
-print_error() {
-    echo -e "\033[1;31m[ERROR]\033[0m $1"
-}
-
-# Check if lb command is available
-if ! command -v lb &> /dev/null; then
-    print_status "live-build (lb) command not found. Installing live-build package..."
-    
-    # Check if running as root or with sudo
-    if [[ $EUID -ne 0 ]]; then
-        print_status "Installing live-build with sudo..."
-        if sudo apt update && sudo apt install -y live-build debootstrap curl wget xorriso syslinux squashfs-tools genisoimage; then
-            print_success "live-build installed successfully!"
-        else
-            print_error "Failed to install live-build. Please run: sudo apt install live-build"
-            exit 1
-        fi
-    else
-        print_status "Installing live-build as root..."
-        if apt update && apt install -y live-build; then
-            print_success "live-build installed successfully!"
-        else
-            print_error "Failed to install live-build."
-            exit 1
-        fi
-    fi
-fi
-
-# Start time
-start_time=$(date +%s)
-
-print_status "Starting live-build configuration..."
-echo
-
-# Run lb config
-if lb config; then
-    print_success "Configuration completed successfully!"
-else
-    print_error "Configuration failed!"
+if [[ $(uname -m) != x86_64 ]]; then
+    echo 'The Phase 1 builder requires an x86-64 Docker host.' >&2
     exit 1
 fi
 
-echo
-print_status "Starting live-build build process..."
-echo
-
-# Run lb build
-if lb build; then
-    print_success "Build completed successfully!"
-else
-    print_error "Build failed!"
+echo 'Preparing the Debian Trixie build container.'
+docker build --tag "$image" --file "$repo/dockerfile" "$repo/phase1" \
+    > "$output/container-build.log" 2>&1 || {
+    tail -40 "$output/container-build.log" >&2
     exit 1
-fi
+}
 
-# End time and duration
-end_time=$(date +%s)
-duration=$((end_time - start_time))
-minutes=$((duration / 60))
-seconds=$((duration % 60))
+echo "Building Nanite OS. Log: $output/build.log"
+docker run --rm --init --cpus 3 --memory 4g \
+    --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
+    --mount "type=volume,src=nanite-live-build-cache-trixie-amd64,dst=/build/cache" \
+    --mount "type=bind,src=$repo,dst=/source,readonly" \
+    --mount "type=bind,src=$output,dst=/artifacts" \
+    -e "ARTIFACT_UID=$(id -u)" -e "ARTIFACT_GID=$(id -g)" \
+    "$image" sh -ec 'cp /source/phase1/build-in-container.sh /build/build.sh
+    exec sh /build/build.sh' \
+    > "$output/build.log" 2>&1 || {
+    tail -50 "$output/build.log" >&2
+    exit 1
+}
 
-echo
-echo "======================================="
-print_success "Build process completed!"
-echo "Total time: ${minutes}m ${seconds}s"
-echo "======================================="
-
-# Show generated files
-echo
-print_status "Generated files:"
-ls -lh *.iso *.img *.zsync 2>/dev/null || echo "No ISO/IMG files found"
-
-echo
-print_status "Build artifacts location: $(pwd)" 
+printf 'ISO: %s/nanite-os-trixie-amd64.iso\n' "$output"

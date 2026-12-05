@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+. /etc/os-release
+printf '%s\n' "$PRETTY_NAME" '--------------------'
+printf 'Kernel: %s\n' "$(uname -r)"
+printf 'Architecture: %s\n' "$(uname -m)"
+printf 'Website: %s\n' "${HOME_URL:-https://nanite.software/}"

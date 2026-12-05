@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+case "$(tty)" in
+    /dev/tty[0-9]*) ;;
+    *) echo 'Run nanite-lock from a local text console.' >&2; exit 1 ;;
+esac
+if [ -d /run/live/medium ]; then
+    echo 'Console locking is available after installation.' >&2
+    exit 1
+fi
+
+VLOCK_MESSAGE=$(printf '\033[38;5;208mNanite OS\033[0m\nConsole locked. Press Enter to unlock.')
+export VLOCK_MESSAGE
+exec vlock

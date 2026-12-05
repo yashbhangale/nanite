@@ -1,0 +1,18 @@
+label live-@FLAVOUR@
+    menu label ^Nanite OS (live)
+    menu default
+    linux @LINUX@
+    initrd @INITRD@
+    append @APPEND_LIVE@
+
+label persistence-@FLAVOUR@
+    menu label Nanite OS (persistent live)
+    linux @LINUX@
+    initrd @INITRD@
+    append @APPEND_LIVE@ persistence persistence-media=removable-usb
+
+label safe-@FLAVOUR@
+    menu label Nanite OS (safe graphics)
+    linux @LINUX@
+    initrd @INITRD@
+    append @APPEND_LIVE_FAILSAFE@

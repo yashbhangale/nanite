@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+# These files are created on the live writable layer. Calamares extracts
+# filesystem.squashfs, so neither the account nor its rule reaches the target.
+getent passwd nanite >/dev/null || exit 0
+
+umask 022
+mkdir -p /run/nanite-live
+cat > /run/nanite-live/welcome <<'TEXT'
+Run nanite-install from tty1 to install Nanite OS.
+Use nmtui to configure a network connection.
+TEXT
+
+rule=/etc/sudoers.d/90-nanite-live-installer
+umask 077
+cat > "$rule" <<'RULE'
+Defaults!/usr/bin/calamares env_keep += "DISPLAY XAUTHORITY"
+nanite ALL=(root) NOPASSWD: /usr/bin/calamares ""
+RULE
+chmod 0440 "$rule"
+visudo -cf "$rule"
