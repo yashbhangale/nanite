@@ -1,6 +1,6 @@
 # Nanite OS
 
-Read `PROGRESS.md` and `ROADMAP.md` before starting work. Use the active live-build configuration in `phase1/live-build` for Phase 1. Build in the isolated Docker builder and test with disposable VM image files. Keep test results in `PROGRESS.md`. Keep ISO images, credentials, and other generated artifacts out of Git.
+Read `PROGRESS.md` and `ROADMAP.md` before starting work. Build configuration starts in `phase1/live-build` and stages the desktop and AI Bar overlays for the desktop profile. Build in the isolated Docker builder and test with disposable VM image files. Keep test results in `PROGRESS.md`. Keep ISO images, credentials, and other generated artifacts out of Git.
 
 ## Host availability
 

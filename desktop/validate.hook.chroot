@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-for program in Hyprland sway nanite-session waybar wofi firefox-esr; do
+for program in Hyprland sway nanite-session nanite-bar waybar wofi firefox-esr; do
     command -v "$program" >/dev/null
 done
 [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]
+/usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk, Gtk4LayerShell'

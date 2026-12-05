@@ -5,6 +5,7 @@
   "spacing": 6,
   "modules-left": [
     "custom/launcher",
+    "custom/nanite",
     "sway/workspaces",
     "sway/window"
   ],
@@ -69,6 +70,11 @@
   },
   "sway/window": {
     "max-length": 48
+  },
+  "custom/nanite": {
+    "format": "Nanite",
+    "tooltip-format": "Open the Nanite AI Bar",
+    "on-click": "nanite-bar --show"
   },
   "battery": {
     "format": "Bat {capacity}%"

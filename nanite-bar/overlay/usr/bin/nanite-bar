@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -z "${NANITE_BAR_NO_LAYER_SHELL:-}" ] && [ -r /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0 ]; then
+    export LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0${LD_PRELOAD:+:$LD_PRELOAD}"
+    export NANITE_BAR_LAYER_SHELL=1
+fi
+exec /usr/lib/nanite-bar/nanite_ui.py "$@"

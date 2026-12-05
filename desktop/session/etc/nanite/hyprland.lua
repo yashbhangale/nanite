@@ -12,6 +12,7 @@ local function run(key, command, flags) hl.bind(key, hl.dsp.exec_cmd(command), f
 run("SUPER + RETURN", "foot")
 run("SUPER + E", "thunar")
 run("SUPER + D", "wofi --show drun")
+run("SUPER + SPACE", "nanite-bar")
 run("SUPER + N", "nm-connection-editor")
 run("SUPER + B", "blueman-manager")
 run("SUPER + A", "pavucontrol")

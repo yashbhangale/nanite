@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nanite AI Bar
+Comment=Search and control Nanite OS
+Exec=nanite-bar --show
+Icon=nanite-logo
+Terminal=false
+Categories=Utility;

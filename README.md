@@ -2,7 +2,7 @@
 
 **Don't navigate. Just ask.**
 
-Nanite OS is a Debian 13 Trixie live and installable system for x86-64 PCs. The desktop image starts Hyprland and includes Sway as a lightweight fallback.
+Nanite OS is a Debian 13 Trixie live and installable system for x86-64 PCs. The desktop image starts Hyprland and includes Sway as a lightweight fallback. It includes the Nanite AI Bar.
 
 ## Build
 
@@ -29,6 +29,7 @@ If an existing Debian-based installation still controls the BIOS GRUB menu, boot
 
 | Shortcut | Action |
 |---|---|
+| Super+Space | Open or focus the Nanite AI Bar |
 | Super+Enter | Terminal |
 | Super+D | Application launcher |
 | Super+E | Files |
@@ -36,7 +37,7 @@ If an existing Debian-based installation still controls the BIOS GRUB menu, boot
 | Super+L | Lock the desktop |
 | Print / Shift+Print | Screen / region screenshot |
 
-To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md).
+To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md). See [AI Bar setup](nanite-bar/README.md) for commands and Ollama configuration.
 
 ### Persistent USB
 

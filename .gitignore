@@ -79,3 +79,7 @@ trivy-outputs/*
 !trivy-outputs/.gitkeep
 # Phase 1 build outputs
 /dist/
+
+# Python bytecode
+__pycache__/
+*.pyc
