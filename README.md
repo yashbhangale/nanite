@@ -2,7 +2,7 @@
 
 **Don't navigate. Just ask.**
 
-Nanite OS is a Debian 13 Trixie live and installable system for x86-64 PCs. The desktop image starts Hyprland and includes Sway as a lightweight fallback. It includes the Nanite AI Bar.
+Nanite OS is a Debian 13 Trixie live and installable system for x86-64 PCs. The desktop image starts Hyprland and includes Sway as a lightweight fallback. It supports Simple and Everything modes and the Nanite AI Bar.
 
 ## Build
 
@@ -30,6 +30,8 @@ If an existing Debian-based installation still controls the BIOS GRUB menu, boot
 | Shortcut | Action |
 |---|---|
 | Super+Space | Open or focus the Nanite AI Bar |
+| Super+Shift+S | Simple Mode |
+| Super+Shift+E | Everything Mode |
 | Super+Enter | Terminal |
 | Super+D | Application launcher |
 | Super+E | Files |
@@ -37,7 +39,9 @@ If an existing Debian-based installation still controls the BIOS GRUB menu, boot
 | Super+L | Lock the desktop |
 | Print / Shift+Print | Screen / region screenshot |
 
-To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md). See [AI Bar setup](nanite-bar/README.md) for commands and Ollama configuration.
+Simple Mode presents the wallpaper and a centered command bar. Everything Mode shows Waybar with the app launcher, workspaces, clock, system tray, and status controls. Switch modes from the bar or keyboard. Nanite remembers the last mode per user.
+
+To keep a console-only login, create `~/.config/nanite/console-only`. Start a desktop manually with `nanite-session` or `nanite-session sway`. See [desktop configuration](desktop/session/README.md) and [AI Bar setup](nanite-bar/README.md).
 
 ### Persistent USB
 

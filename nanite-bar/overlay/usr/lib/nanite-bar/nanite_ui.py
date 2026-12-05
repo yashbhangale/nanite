@@ -214,6 +214,8 @@ class NaniteBar(Gtk.Application):
         self.model_button.set_popover(popover)
 
     def _select_model(self, _button: Gtk.Button, model: str) -> None:
+        self.model_button.popdown()
+        self._focus_query()
         self._set_status("SETTING MODEL")
         self._run_worker(lambda: self.engine.set_model(model), lambda _result, error: self._model_selected(model, error))
 

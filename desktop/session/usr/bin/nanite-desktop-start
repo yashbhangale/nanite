@@ -11,4 +11,4 @@ if [ "${XDG_CURRENT_DESKTOP:-}" = Hyprland ]; then
 else
     swayidle -w timeout 300 'swaylock -f -c 101522' &
 fi
-nanite-waybar &
+nanite-mode start

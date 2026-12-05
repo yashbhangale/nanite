@@ -1,0 +1,7 @@
+[Unit]
+Description=Nanite AI Bar
+
+[Service]
+Type=dbus
+BusName=site.nanite.Bar
+ExecStart=/usr/bin/nanite-bar --background

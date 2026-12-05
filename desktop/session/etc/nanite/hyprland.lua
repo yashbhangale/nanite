@@ -4,7 +4,8 @@ hl.config({
     general = { gaps_in = 5, gaps_out = 12, border_size = 2, layout = "dwindle",
         col = { active_border = "rgba(68d8eaff)", inactive_border = "rgba(384455ff)" } },
     decoration = { rounding = 8, blur = { enabled = false } },
-    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
+    -- The login profile handles startup failure by falling back to Sway.
+    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, disable_watchdog_warning = true },
     input = { follow_mouse = 1 },
 })
 hl.on("hyprland.start", function() hl.exec_cmd("nanite-desktop-start") end)
@@ -13,6 +14,8 @@ run("SUPER + RETURN", "foot")
 run("SUPER + E", "thunar")
 run("SUPER + D", "wofi --show drun")
 run("SUPER + SPACE", "nanite-bar")
+run("SUPER + SHIFT + S", "nanite-mode set simple")
+run("SUPER + SHIFT + E", "nanite-mode set everything")
 run("SUPER + N", "nm-connection-editor")
 run("SUPER + B", "blueman-manager")
 run("SUPER + A", "pavucontrol")

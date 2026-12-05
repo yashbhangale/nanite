@@ -19,7 +19,8 @@
     "network",
     "pulseaudio",
     "custom/bluetooth",
-    "tray"
+    "tray",
+    "custom/simple"
   ],
   "custom/launcher": {
     "format": "Apps",
@@ -75,6 +76,11 @@
     "format": "Nanite",
     "tooltip-format": "Open the Nanite AI Bar",
     "on-click": "nanite-bar --show"
+  },
+  "custom/simple": {
+    "format": "Simple",
+    "tooltip-format": "Switch to Simple Mode",
+    "on-click": "nanite-mode set simple"
   },
   "battery": {
     "format": "Bat {capacity}%"

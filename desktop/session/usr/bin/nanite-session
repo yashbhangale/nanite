@@ -2,6 +2,7 @@
 # Start an explicitly selected desktop from a local login session.
 set -eu
 cleanup() {
+    nanite-mode stop >/dev/null 2>&1 || :
     systemctl --user stop nanite-wallpaper.service >/dev/null 2>&1 || :
 }
 trap cleanup EXIT

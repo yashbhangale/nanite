@@ -1,0 +1,101 @@
+#!/bin/bash
+set -euo pipefail
+
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}/nanite
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nanite
+panel=nanite-everything-waybar.service
+bar=nanite-ai-bar.service
+bus_name=site.nanite.Bar
+
+usage() {
+    echo 'Usage: nanite-mode start | status | set simple|everything | toggle | stop'
+}
+
+preferred() {
+    local value=simple
+    if [[ -r "$config/desktop-mode" ]]; then
+        read -r value < "$config/desktop-mode" || value=simple
+    fi
+    [[ $value == everything ]] || value=simple
+    printf '%s\n' "$value"
+}
+
+save() {
+    local path=$1 value=$2 temporary
+    temporary=$(mktemp "${path%/*}/.mode.XXXXXXXX") || return
+    printf '%s\n' "$value" > "$temporary" && mv -f -- "$temporary" "$path"
+}
+
+import_session() {
+    local name
+    local -a variables=(DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK)
+    local -a present=()
+    systemctl --user unset-environment "${variables[@]}"
+    for name in "${variables[@]}"; do
+        [[ -z ${!name:-} ]] || present+=("$name")
+    done
+    systemctl --user import-environment "${present[@]}"
+}
+
+bar_running() {
+    busctl --user --no-pager status "$bus_name" >/dev/null 2>&1
+}
+
+apply() {
+    local mode=$1
+    if [[ $mode == simple ]]; then
+        if ! bar_running; then systemctl --user start "$bar" || return; fi
+        nanite-bar --idle || return
+        systemctl --user stop "$panel" || return
+    else
+        systemctl --user start "$panel" || return
+        if bar_running; then nanite-bar --hide || return; fi
+    fi
+    save "$runtime/mode" "$mode"
+}
+
+case ${1:-} in
+    --help|-h) usage; exit 0 ;;
+    status)
+        printf 'preferred=%s\n' "$(preferred)"
+        if [[ -r "$runtime/mode" ]]; then
+            printf 'runtime=%s\n' "$(cat "$runtime/mode")"
+        else
+            echo 'runtime=stopped'
+        fi
+        exit 0
+        ;;
+    start|toggle|stop) [[ $# == 1 ]] || { usage >&2; exit 2; } ;;
+    set) [[ $# == 2 && ( $2 == simple || $2 == everything ) ]] || { usage >&2; exit 2; } ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+[[ -n ${WAYLAND_DISPLAY:-} || $1 == stop ]] || { echo 'Start a Nanite Wayland session first.' >&2; exit 1; }
+umask 077
+mkdir -p "$config" "$runtime"
+exec 9>"$runtime/mode.lock"
+flock 9
+
+case $1 in
+    start)
+        import_session
+        apply "$(preferred)"
+        ;;
+    stop)
+        if bar_running; then nanite-bar --hide || :; fi
+        systemctl --user stop "$panel" "$bar"
+        save "$runtime/mode" stopped
+        ;;
+    set|toggle)
+        if [[ $1 == set ]]; then
+            next=$2
+        elif [[ $(preferred) == everything ]]; then
+            next=simple
+        else
+            next=everything
+        fi
+        apply "$next"
+        save "$config/desktop-mode" "$next"
+        printf 'Switched to %s mode.\n' "$next"
+        ;;
+esac

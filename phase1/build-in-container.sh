@@ -14,7 +14,7 @@ install -m 0755 /source/phase1/installer-hook.chroot config/hooks/live/8800-nani
 grub_entries=/build/grub-entries.cfg
 cp /source/phase1/grub-persistence.cfg "$grub_entries"
 if [ "${NANITE_PROFILE:-desktop}" = desktop ]; then
-    for directory in desktop/session desktop/live nanite-bar/overlay; do
+    for directory in desktop/session desktop/modes desktop/live nanite-bar/overlay; do
         for path in "/source/$directory/"*/; do
             cp -a "$path" "$overlay/"
         done

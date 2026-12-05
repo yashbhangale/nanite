@@ -15,10 +15,17 @@ The local ISO, SHA-256 checksum, package manifest, and build log are in `dist/`.
 
 - Built the Debian 13 desktop image with Hyprland from Trixie backports and a software-rendered Sway fallback.
 - Verified Hyprland and the default Wayland desktop on UEFI with QEMU VirtIO graphics. Verified the Sway fallback boot entry under BIOS and a standard virtual display.
+- Completed an offline Calamares installation under BIOS and signed in to the installed desktop with the live medium detached. Both sessions use swaybg for wallpapers.
 
 ## Phase 3 — Nanite AI Bar
 
-- Verified the GTK4 bar in both compositors and ran a local RAM query from the QEMU live desktop. Automated tests cover command routing, project creation, chat history, and Ollama streaming against a mock HTTP server.
+- Verified the GTK4 bar in both compositors and ran a local RAM query from the QEMU live desktop. Selected a model and watched its mock Ollama response stream in the installed desktop. Automated tests cover command routing, project creation, chat history, and the Ollama protocol.
 - Chat and command suggestions use a configured Ollama endpoint. Voice input is deferred.
 
-Phases 4–10 are pending.
+## Phase 4 — Simple Mode and Everything Mode
+
+- Verified the centered command bar and Everything Mode's Waybar on both live desktops. Switched modes with a natural-language command, keyboard shortcut, and the Waybar control.
+- Confirmed that the installed system starts in the selected mode after a fresh boot.
+- The final desktop ISO passed its SHA-256 check and booted into Hyprland with the dialog tools available and no configuration errors. The ISO, checksum, package manifest, and build logs are in `dist/desktop/`.
+
+Physical hardware and a real Ollama model remain untested. Phases 5–10 are pending.
