@@ -14,16 +14,17 @@ install -m 0755 /source/phase1/installer-hook.chroot config/hooks/live/8800-nani
 grub_entries=/build/grub-entries.cfg
 cp /source/phase1/grub-persistence.cfg "$grub_entries"
 if [ "${NANITE_PROFILE:-desktop}" = desktop ]; then
-    for directory in desktop/session desktop/modes desktop/live nanite-bar/overlay ai-runtime/overlay ai-gateway/overlay agents/overlay; do
+    for directory in desktop/session desktop/modes desktop/live nanite-bar/overlay ai-runtime/overlay ai-gateway/overlay agents/overlay developer-toolkit/overlay; do
         for path in "/source/$directory/"*/; do
             cp -a "$path" "$overlay/"
         done
     done
-    for directory in desktop/packages nanite-bar/packages ai-runtime/packages ai-gateway/packages agents/packages; do
+    for directory in desktop/packages nanite-bar/packages ai-runtime/packages ai-gateway/packages agents/packages developer-toolkit/packages; do
         cp "/source/$directory/"*.list.chroot_install config/package-lists/
     done
     cat /source/desktop/boot/grub.cfg >> "$grub_entries"
     cat /source/desktop/boot/syslinux.cfg >> config/bootloaders/syslinux_common/live.cfg.in
+    install -m 0755 /source/developer-toolkit/install-dev.chroot config/hooks/live/8980-nanite-dev.hook.chroot
     install -m 0755 /source/desktop/validate.hook.chroot config/hooks/live/8995-nanite-desktop.hook.chroot
 fi
 # The source checkout is owned by the builder's user. System files on the

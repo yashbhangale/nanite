@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/usr/lib/nanite-dev /usr/bin/python3 -c 'from nanite_dev import provision; provision()'
+for program in codium uv uvx nanite-dev git python3 node gcc clang cmake nvim podman; do
+    command -v "$program" >/dev/null
+done
+libraries=$(ldd /opt/nanite/dev/codium/codium)
+case "$libraries" in
+    *"not found"*) printf '%s\n' "$libraries" >&2; exit 1 ;;
+esac
+nanite-dev run data python -c 'import jupyterlab, matplotlib, numpy, pandas, scipy, sklearn'

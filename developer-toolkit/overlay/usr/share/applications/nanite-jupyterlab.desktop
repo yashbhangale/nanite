@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=JupyterLab
+Exec=nanite-dev jupyter
+Icon=applications-development
+Terminal=true
+Categories=Development;Science;

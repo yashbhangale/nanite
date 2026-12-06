@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VSCodium
+Exec=codium %F
+Icon=applications-development
+Terminal=false
+Categories=Development;IDE;
+StartupNotify=true

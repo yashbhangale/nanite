@@ -54,6 +54,10 @@ Run `nanite-hardware` to see supported compute backends and suggested models. In
 
 Use the [workspace agent](agents/README.md) to run read-only project workflows and approved document summaries.
 
+### Developer toolkit
+
+The desktop includes VSCodium, Neovim, Git, Python, uv, Node.js, compilers, CMake, rootless Podman, and an isolated JupyterLab environment. See the [developer toolkit guide](developer-toolkit/README.md) for ML profiles and optional developer tools.
+
 ### Persistent USB
 
 Prepare an ext4 filesystem labeled `persistence` on a USB drive. Put a file named `persistence.conf` at its root with the line `/ union`. Connect it before booting and select **Nanite OS (persistent live)**.

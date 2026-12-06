@@ -49,4 +49,12 @@ Physical hardware and a real Ollama model remained untested at the end of Phase 
 - Added user-scoped start and stop, status and resource measurements, output logs, and an audit trail. Verified listing, digest, and text reading inside a real Bubblewrap sandbox.
 - Reviewed the upstream projects and licenses for Hermes Agent, OpenHands, Agent Zero, n8n, and Node-RED. The image uses the bundled workspace agent and its three MCP tools.
 
-Phases 8–10 are pending.
+## Phase 8 — AI/ML and developer toolkit
+
+- Added desktop editors, language tools, compilers, and rootless Podman. The build provisions VSCodium and uv from verified release assets and installs JupyterLab and the scientific Python stack in an isolated environment.
+- Added checksum-locked optional profiles for PyTorch, TensorFlow, LLM libraries, computer vision, and an embedded vector store. Published setup commands for Helm, OpenTofu, and the optional Debian client tools.
+- Verified the scientific environment and an optional embedded Qdrant collection in Debian 13 containers. The PyTorch and TensorFlow wheel locks resolved during dependency verification.
+- The desktop ISO passed SHA-256 verification and booted under UEFI in QEMU. The AI Bar ran the sandboxed inventory workflow and opened VSCodium. The guest also confirmed rootless Podman, an audited systemd-managed workflow, and a working JupyterLab login endpoint.
+- All 39 automated tests across Phases 2–8 passed. The ISO, checksum, manifest, and build logs are in `dist/toolkit/`.
+
+Phases 9–10 are pending.
