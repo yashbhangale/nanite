@@ -13,4 +13,7 @@ done
 [ "$(stat -c '%u:%g' /usr/lib/nanite-gateway/router.py)" = 0:0 ]
 /usr/bin/python3 -c 'import nanite_ai'
 /usr/bin/nanite-ai --help >/dev/null
+/usr/bin/nanite-agent --help >/dev/null
+[ -x /usr/bin/bwrap ]
+[ "$(stat -c '%u:%g' /usr/lib/nanite-agents/mcp_local.py)" = 0:0 ]
 /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk, Gtk4LayerShell'

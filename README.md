@@ -50,6 +50,10 @@ Run `nanite-hardware` to see supported compute backends and suggested models. In
 - [Install and use local AI runtimes](ai-runtime/README.md)
 - [Configure providers and fallback routes](ai-gateway/README.md)
 
+### Agent workflows
+
+Use the [workspace agent](agents/README.md) to run read-only project workflows and approved document summaries.
+
 ### Persistent USB
 
 Prepare an ext4 filesystem labeled `persistence` on a USB drive. Put a file named `persistence.conf` at its root with the line `/ union`. Connect it before booting and select **Nanite OS (persistent live)**.

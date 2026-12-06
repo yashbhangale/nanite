@@ -8,14 +8,6 @@ For local chat, [install the Ollama runtime and request a model download](../ai-
 
 Command history and model preference are stored locally in `${XDG_STATE_HOME:-$HOME/.local/state}/nanite-bar/state.sqlite3`. Chat uses the selected model and its configured provider. The bar processes recognized desktop commands locally. Try `Show AI hardware` for compute capabilities and model recommendations, or `Start Ollama` after installing the runtime.
 
-### Registered agents
+### Workspace workflows
 
-To launch tools you already installed, create `~/.config/nanite-bar/agents.json` as a map from names to argument lists. For example, this registers a local system information tool:
-
-```json
-{
-  "system-info": ["/usr/local/bin/nanite-info"]
-}
-```
-
-Run it with `Run agent system-info`. Registered commands run with the current user's permissions. Only register programs you trust. Starting a new agent runtime and installing agent connectors are later roadmap phases.
+Run `Run workflow inventory` or `Run workflow digest README.md` after selecting a project with `nanite-agent install --workspace DIRECTORY`. See the [workspace agent guide](../agents/README.md) for setup, approvals, and logs.

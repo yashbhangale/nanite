@@ -43,4 +43,10 @@ Physical hardware and a real Ollama model remained untested at the end of Phase 
 - The provider test suite covers all connector settings. A network-blocked LiteLLM check exercised all 12 connector URLs, authentication headers, and redirect rejection. A loopback endpoint verified real LiteLLM streaming and usage accounting. Live cloud accounts remain untested.
 - The AI desktop ISO passed SHA-256 verification and booted under UEFI in QEMU. Verified the mode 0600 gateway socket, a disposable keyring credential, and model discovery and streaming through the CLI and AI Bar with a local fixture. The ISO, checksum, manifest, and build logs are in `dist/ai/`.
 
-Phases 7–10 are pending.
+## Phase 7 — Workspace agent and MCP
+
+- Added an opt-in workspace agent, a bundled MCP stdio client and server, and AI Bar commands for inventory and file digests. Workflows use a read-only workspace in Bubblewrap with a private network namespace. Sharing document text with a selected gateway model requires explicit approval.
+- Added user-scoped start and stop, status and resource measurements, output logs, and an audit trail. Verified listing, digest, and text reading inside a real Bubblewrap sandbox.
+- Reviewed the upstream projects and licenses for Hermes Agent, OpenHands, Agent Zero, n8n, and Node-RED. The image uses the bundled workspace agent and its three MCP tools.
+
+Phases 8–10 are pending.

@@ -39,7 +39,9 @@ COMMANDS = (
     "Generate a terminal command to ",
     "Start Ollama",
     "Show AI hardware",
-    "Run agent ",
+    "Run agent workspace",
+    "Run workflow inventory",
+    "Run workflow digest ",
 )
 
 
@@ -215,9 +217,8 @@ class Ollama:
 
 
 class Engine:
-    def __init__(self, *, state_dir=None, config_dir=None, ollama=None):
+    def __init__(self, *, state_dir=None, ollama=None):
         state = Path(state_dir) if state_dir else _user_directory("XDG_STATE_HOME", ".local/state") / "nanite-bar"
-        self.config = Path(config_dir) if config_dir else _user_directory("XDG_CONFIG_HOME", ".config") / "nanite-bar"
         state.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.db = state / "state.sqlite3"
         with closing(self._connection()) as db, db:
@@ -306,17 +307,6 @@ class Engine:
                 *messages, {"role": "assistant", "content": "".join(chunks)}
             ][-12:]
 
-    def _agent(self, name):
-        registry = self.config / "agents.json"
-        if not registry.is_file():
-            raise RuntimeError("No agents are configured. See the Nanite AI Bar setup guide.")
-        agents = json.loads(registry.read_text(encoding="utf-8"))
-        argv = agents.get(name)
-        if not isinstance(argv, list) or not argv or not all(isinstance(arg, str) and arg for arg in argv):
-            raise ValueError(f"No registered agent named {name!r}.")
-        _launch(*argv)
-        return f"Started {name}."
-
     def execute(self, text, emit):
         text = text.strip()
         if not text:
@@ -337,6 +327,13 @@ class Engine:
 
     def _local_command(self, text):
         normalized = text.casefold()
+        if normalized in {"run workflow inventory", "run agent workspace"}:
+            return _run("/usr/bin/nanite-agent", "run", "inventory")
+        if normalized.startswith("run agent "):
+            raise ValueError("Choose the workspace agent. See nanite-agent list.")
+        digest = re.fullmatch(r"run workflow digest (.+)", text, re.I)
+        if digest:
+            return _run("/usr/bin/nanite-agent", "run", "digest", "--path=" + digest[1].strip())
         if normalized == "start ollama":
             _run("nanite-runtime", "start", "ollama", timeout=35)
             return "Ollama is running."
@@ -361,7 +358,6 @@ class Engine:
         for expression, action in (
             (r"find files? (.+)", _find_files),
             (r"create (?:a )?python project (.+)", _create_project),
-            (r"run agent (.+)", self._agent),
         ):
             match = re.fullmatch(expression, text, re.I)
             if match:

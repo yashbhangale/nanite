@@ -17,8 +17,7 @@ class EngineTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.ollama = Mock()
-        self.engine = Engine(state_dir=self.root / "state", config_dir=self.root / "config",
-                             ollama=self.ollama)
+        self.engine = Engine(state_dir=self.root / "state", ollama=self.ollama)
         self.output = []
 
     def test_local_actions_use_fixed_arguments_without_ai(self):
@@ -52,7 +51,7 @@ class EngineTests(unittest.TestCase):
         with patch("nanite_core.GatewayClient", return_value=gateway), patch.dict(
             "os.environ", {"NANITE_AI_DIRECT_OLLAMA": "0"}
         ):
-            engine = Engine(state_dir=self.root / "state", config_dir=self.root / "config")
+            engine = Engine(state_dir=self.root / "state")
             self.assertEqual(engine.current_model(), "ollama:qwen2.5:0.5b")
             engine.execute("Ask AI: Hello", self.output.append)
             self.assertEqual(gateway.stream.call_args.args[0], "ollama:qwen2.5:0.5b")
@@ -60,12 +59,12 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(engine.current_model(), "default")
         self.assertEqual(self.engine.current_model(), "qwen2.5:0.5b")
 
-    def test_web_and_registered_agent_actions_are_literal(self):
-        self.engine.config.mkdir()
-        (self.engine.config / "agents.json").write_text(json.dumps({"demo": ["/bin/echo", "one; two"]}))
-        with patch("nanite_core._launch") as launch, patch("nanite_core._open_uri") as browser:
-            self.engine.execute("Run agent demo", self.output.append)
-            launch.assert_called_once_with("/bin/echo", "one; two")
+    def test_web_and_workspace_agent_actions_are_literal(self):
+        with patch("nanite_core._run") as run, patch("nanite_core._open_uri") as browser:
+            self.engine.execute("Run workflow digest one; two", self.output.append)
+            run.assert_called_once_with("/usr/bin/nanite-agent", "run", "digest", "--path=one; two")
+            with self.assertRaises(ValueError):
+                self.engine.execute("Run agent demo", self.output.append)
             self.engine.execute("Search web for Trixie & Debian", self.output.append)
             browser.assert_called_once_with("https://duckduckgo.com/?q=Trixie+%26+Debian")
         self.ollama.stream.assert_not_called()
